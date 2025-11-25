@@ -2,6 +2,11 @@
 import pandas as pd
 import numpy as np
 from sklearn.preprocessing import StandardScaler
+import tensorflow as tf
+from tensorflow import keras
+import matplotlib.pyplot as plt
+from sklearn.metrics import mean_squared_error
+
 
 ########### LOAD AND PREPROCESS DATA ###########
 #---------- 2. Reading of CSV train and test ----------
@@ -218,4 +223,77 @@ print("Scaled Reacher 6 Test Data.")
 
 ########### DATA LOADING AND PREPROCESSING COMPLETE ###########
 
+########### MODEL DEFINITION ###########
 
+n_inputs = X3_train_s.shape[1]
+print("Number of inputs:", n_inputs)
+n_outputs = Y3_train_s.shape[1] 
+print("Number of outputs:", n_outputs)
+
+model3 = keras.Sequential([
+    keras.layers.Input(shape=(n_inputs,)),
+    keras.layers.Dense(64, activation='relu'),
+    keras.layers.Dense(32, activation='relu'),
+    keras.layers.Dense(n_outputs)  
+])
+
+model3.summary()
+
+############ MODEL COMPILE ###########
+
+model3.compile(
+    optimizer = keras.optimizers.Adam(learning_rate=0.001),
+    loss = 'mse',
+    metrics = ['mae']
+)
+
+############ MODEL TRAINING ###########
+history3 = model3.fit(
+    X3_train_s, Y3_train_s,
+    validation_split = 0.2, 
+    epochs = 100,
+    batch_size = 64,
+    verbose = 1
+)
+############ LEARNING CURVES ###########
+
+plt.plot(history3.history['loss'], label='Train Loss')
+plt.plot(history3.history['val_loss'], label='Val Loss')
+plt.legend()
+plt.title("Reacher3 - Loss curve")
+plt.show()
+
+############# MODEL EVALUATION ###########
+
+test_loss, test_mae = model3.evaluate(X3_test_s, Y3_test_s)
+print("Test loss:", test_loss)
+print("Test MAE:", test_mae)
+
+############ PREDICTION AND SCALING ###########
+
+Y3_pred_s = model3.predict(X3_test_s)
+Y3_pred = scalerY3.inverse_transform(Y3_pred_s)
+Y3_test_real = scalerY3.inverse_transform(Y3_test_s)
+
+############# RMSE CALCULATION ###########
+
+rmse = np.sqrt(mean_squared_error(Y3_test_real, Y3_pred))
+print("Test RMSE:", rmse)
+
+############ PLOTTING PREDICTIONS VS TRUE VALUES ###########
+
+for i in range(3):
+    plt.figure(figsize=(10,5))
+    plt.plot(Y3_test_real[:300,i], label=f'True dq{i+1}')
+    plt.plot(Y3_pred[:300,i], label=f'Pred dq{i+1}')
+    plt.legend()
+    plt.title(f"Reacher3 – dq{i+1} predictions vs true")
+    plt.show()
+
+############ FINAL METRICS IN REAL-SPACE ###########
+
+mse_real = np.mean((Y3_test_real - Y3_pred)**2)
+mae_real = np.mean(np.abs(Y3_test_real - Y3_pred))
+
+print("Real-space MSE:", mse_real)
+print("Real-space MAE:", mae_real)
