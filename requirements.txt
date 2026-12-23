@@ -1,0 +1,9 @@
+numpy
+scikit-learn
+h5py
+matplotlib
+
+# Only to train again with the notebooks (the originals ran on Python 3.10)
+pandas
+tensorflow
+jupyterlab
