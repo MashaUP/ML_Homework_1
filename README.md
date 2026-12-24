@@ -51,8 +51,8 @@ Of the 361 failures at 50 mm, 187 stop less than 5 cm from the target. The other
 ## Run it
 
 ```bash
-git clone https://github.com/MashaUP/ML_Homework_1.git
-cd ML_Homework_1
+git clone https://github.com/MashaUP/NN_for_Inverse_Kinematics.git
+cd NN_for_Inverse_Kinematics
 pip install -r requirements.txt
 
 python src/closed_loop.py                              # both tables above, a few seconds
